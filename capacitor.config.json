@@ -1,0 +1,8 @@
+{
+  "appId": "com.moodsic.app",
+  "appName": "Mood-sic",
+  "webDir": ".",
+  "server": {
+    "androidScheme": "https"
+  }
+}
