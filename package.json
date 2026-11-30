@@ -26,7 +26,7 @@
     "appId": "com.moodsic.app",
     "productName": "Mood-sic",
     "directories": { "output": "dist" },
-    "files": ["index.html", "manifest.json", "sw.js", "electron/**/*", "package.json"],
+    "files": ["index.html", "mobile.css", "manifest.json", "sw.js", "electron/**/*", "package.json"],
     "win": { "target": ["nsis"] }
   }
 }
