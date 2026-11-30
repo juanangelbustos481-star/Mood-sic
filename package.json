@@ -1,0 +1,32 @@
+{
+  "name": "mood-sic",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Mood-sic: reproductor musical y compañero de emociones",
+  "main": "electron/main.cjs",
+  "scripts": {
+    "start:web": "npx serve .",
+    "android:add": "npx cap add android",
+    "android:sync": "npx cap sync android",
+    "android:open": "npx cap open android",
+    "windows": "electron .",
+    "windows:build": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3",
+    "electron": "^36.4.0",
+    "electron-builder": "^26.0.12",
+    "serve": "^14.2.4"
+  },
+  "build": {
+    "appId": "com.moodsic.app",
+    "productName": "Mood-sic",
+    "directories": { "output": "dist" },
+    "files": ["index.html", "manifest.json", "sw.js", "electron/**/*", "package.json"],
+    "win": { "target": ["nsis"] }
+  }
+}
