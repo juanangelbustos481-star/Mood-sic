@@ -38,6 +38,7 @@
       "auth.css",
       "auth-config.js",
       "auth.js",
+      "cloud-audio.js",
       "manifest.json",
       "sw.js",
       "electron/**/*",
