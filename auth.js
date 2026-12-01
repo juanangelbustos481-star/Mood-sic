@@ -95,6 +95,40 @@
   const logout=document.createElement('button');
   logout.id='ms-logout';logout.className='ms-secondary';logout.textContent='Cerrar sesión';profileHead.append(logout);
   logout.onclick=async()=>{const {error}=await client.auth.signOut();if(error)say(translate(error),true);else say('Has cerrado sesión.');};
+  // Sincronización básica de favoritos, reproducciones y emociones por cuenta
+  async function currentUser(){const {data:{user}}=await client.auth.getUser();return user;}
+  async function saveFavorite(button){
+   const user=await currentUser();if(!user){say('Inicia sesión para guardar favoritos.',true);return;}
+   const track=button.closest('.track');if(!track)return;
+   const songId=button.dataset.fav;
+   const title=track.querySelector('.track-info strong')?.textContent||'Canción';
+   const artist=track.querySelector('.track-info small')?.textContent||'';
+   if(button.textContent.trim()==='♥'){
+    const {error}=await client.from('user_favorites').delete().eq('user_id',user.id).eq('song_id',songId);
+    if(error)say(translate(error),true);else say('Favorito quitado de tu cuenta.');
+   }else{
+    const {error}=await client.from('user_favorites').upsert({user_id:user.id,song_id:songId,title,artist},{onConflict:'user_id,song_id'});
+    if(error)say(translate(error),true);else say('Favorito guardado en tu cuenta.');
+   }
+  }
+  async function savePlay(button){
+   const user=await currentUser();if(!user)return;
+   const track=button.closest('.track');if(!track)return;
+   const {error}=await client.from('listening_history').insert({
+    user_id:user.id,
+    song_id:button.dataset.play,
+    title:track.querySelector('.track-info strong')?.textContent||'Canción',
+    artist:track.querySelector('.track-info small')?.textContent||''
+   });
+   if(error)say('No se pudo guardar la reproducción: '+translate(error),true);
+  }
+  document.addEventListener('click',e=>{
+   const fav=e.target.closest('[data-fav]');if(fav)saveFavorite(fav);
+   const play=e.target.closest('[data-play]');if(play)savePlay(play);
+   const mood=e.target.closest('#moods [data-mood]');if(mood)currentUser().then(user=>{
+    if(user)client.from('mood_history').insert({user_id:user.id,mood:mood.dataset.mood}).then(({error})=>{if(error)say('No se pudo guardar el estado de ánimo: '+translate(error),true);});
+   });
+  });
   const {data:{session}}=await client.auth.getSession();
   if(session){await loadProfile(session.user);say('Sesión activa: '+session.user.email);}
   client.auth.onAuthStateChange((event,session)=>{
