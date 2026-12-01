@@ -70,3 +70,36 @@ body{background:linear-gradient(160deg,#e7f3ff 0%,#f4f7ff 48%,#fff5fa 100%);colo
 @keyframes ms-penguin-travel{0%{transform:translate(0,0)}35%{transform:translate(calc(-1 * min(28vw,170px)),-22px)}70%{transform:translate(calc(-1 * min(52vw,340px)),8px)}100%{transform:translate(calc(-1 * min(18vw,110px)),-32px)}}
 @keyframes ms-penguin-walk{0%,100%{translate:0 0;rotate:-3deg}50%{translate:0 -9px;rotate:3deg}}
 @media(max-width:740px){.penguin{right:8px;bottom:205px;width:min(235px,68vw);min-height:86px;padding:7px!important}.bird{font-size:54px!important}.bubble{font-size:11px;padding:8px;max-width:125px}}
+
+
+/* Mascota independiente: solo el pingüino y su pensamiento en una nube */
+.penguin{
+  position:fixed!important;right:16px;bottom:178px;width:auto!important;min-width:0;
+  min-height:0!important;padding:0!important;gap:7px!important;
+  display:flex!important;flex-direction:column-reverse!important;
+  align-items:center!important;justify-content:flex-end!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  z-index:7;overflow:visible!important;animation:ms-penguin-travel 12s ease-in-out infinite alternate;
+}
+.penguin .bird{
+  font-size:76px!important;line-height:1;filter:drop-shadow(0 6px 5px #29457535);
+  background:transparent!important;padding:0!important;
+}
+.penguin .bubble{
+  position:relative;max-width:210px;padding:13px 17px!important;
+  border:1px solid #dce8fb!important;border-radius:28px!important;
+  background:#fff!important;color:#40557f!important;
+  box-shadow:0 5px 18px #29457520!important;text-align:center;
+  font-size:13px!important;cursor:pointer;
+}
+.penguin .bubble:before,.penguin .bubble:after{
+  content:"";position:absolute;background:#fff;border:1px solid #dce8fb;
+  border-radius:50%;z-index:-1;
+}
+.penguin .bubble:before{width:18px;height:18px;left:25px;bottom:-10px}
+.penguin .bubble:after{width:10px;height:10px;left:17px;bottom:-19px}
+@media(max-width:740px){
+ .penguin{right:12px;bottom:205px;width:auto!important;min-height:0!important;padding:0!important}
+ .penguin .bird{font-size:62px!important}
+ .penguin .bubble{max-width:175px;font-size:11px!important;padding:10px 13px!important}
+}
