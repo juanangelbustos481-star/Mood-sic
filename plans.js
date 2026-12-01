@@ -1,4 +1,4 @@
-/* Mood-sic · Planes y suscripciones (interfaz inicial; pagos aún no conectados) */
+/* Mood-sic · Planes y suscripciones conectados a Stripe Checkout */
 (() => {
   const plans = [
     { id:'free', name:'Gratis', price:'$0', note:'Tu plan actual', features:['Acceso a playlists básicas','Anuncios ocasionales'], current:true },
@@ -29,13 +29,36 @@
       const list=document.createElement('ul');list.style.cssText='padding-left:19px;min-height:112px;line-height:1.9';
       for(const feature of plan.features){const li=document.createElement('li');li.textContent=feature;list.append(li)}
       const button=document.createElement('button');button.style.cssText='width:100%;font-weight:700;background:'+(plan.current?'#eaf3ff':plan.popular?'#78aeea':'#edf2f8');
-      button.textContent=plan.current?'Plan actual':'Suscribirse';
-      if(!plan.current) button.addEventListener('click',()=>{const msg=plan.id==='premium'?'Premium ($79 MXN/mes)':'Familiar ($129 MXN/mes)';window.alert('Has elegido '+msg+'. La contratación todavía no está disponible: estamos preparando el sistema seguro de pagos y suscripciones. No se realizará ningún cobro.');});
-      else button.disabled=true;
+      button.textContent=plan.current?'Plan gratuito':'Suscribirse';
+      button.dataset.plan=plan.id;
+      if(plan.current)button.disabled=true;
+      else button.addEventListener('click',async()=>{if(!window.MoodSicBilling){alert('El sistema de pagos todavía está iniciando. Vuelve a intentarlo.');return;}await window.MoodSicBilling.subscribe(plan.id);});
       card.append(name,price,note,list,button);grid.append(card);
     }
-    const foot=document.createElement('p');foot.className='muted';foot.style.cssText='font-size:12px;margin:14px 0 0';foot.textContent='Los precios son los indicados para México. Las suscripciones y cobros todavía no están activados; se habilitarán al integrar un proveedor de pagos y las licencias musicales correspondientes.';
-    section.append(heading,grid,foot);
+    const subscriptionStatus=document.createElement('p');subscriptionStatus.id='ms-subscription-status';subscriptionStatus.className='muted';subscriptionStatus.style.cssText='font-size:13px;margin:14px 0 8px';subscriptionStatus.textContent='Inicia sesión para consultar o contratar una suscripción.';
+    const manage=document.createElement('button');manage.id='ms-manage-subscription';manage.type='button';manage.hidden=true;manage.textContent='Administrar o cancelar suscripción';manage.addEventListener('click',()=>window.MoodSicBilling?.manage());
+    const foot=document.createElement('p');foot.className='muted';foot.style.cssText='font-size:12px;margin:14px 0 0';foot.textContent='Los pagos se procesan en Stripe. La suscripción se activa únicamente cuando Stripe confirma el pago mediante una notificación segura al servidor.';
+    section.append(heading,grid,subscriptionStatus,manage,foot);
+    function updateSubscription(subscription){
+      const status=document.getElementById('ms-subscription-status');
+      const manageButton=document.getElementById('ms-manage-subscription');
+      const active=subscription&&['active','trialing','past_due'].includes(subscription.status);
+      status.textContent=active?'Tu plan: '+(subscription.plan_id==='family'?'Familiar':'Premium')+' · Estado: '+subscription.status+(subscription.cancel_at_period_end?' · Se cancelará al terminar el periodo':''):'No tienes una suscripción activa. Puedes elegir Premium o Familiar.';
+      manageButton.hidden=!subscription?.stripe_customer_id;
+      grid.querySelectorAll('[data-plan]').forEach(button=>{
+        const isCurrent=active&&button.dataset.plan===subscription.plan_id;
+        button.textContent=isCurrent?'Tu plan actual':active?'Administrar suscripción':'Suscribirse';
+        button.onclick=isCurrent?()=>window.MoodSicBilling?.manage():active?()=>window.MoodSicBilling?.manage():null;
+        button.disabled=!!isCurrent;
+        if(active)button.onclick=()=>window.MoodSicBilling?.manage();
+      });
+    }
+    window.addEventListener('moodsic-subscription-updated',event=>updateSubscription(event.detail?.subscription));
+    window.addEventListener('moodsic-auth-state',event=>{
+      if(event.detail?.signedIn){subscriptionStatus.textContent='Consultando tu suscripción…';window.MoodSicBilling?.refresh();}
+      else{updateSubscription(null);subscriptionStatus.textContent='Inicia sesión para consultar o contratar una suscripción.';}
+    });
+    window.addEventListener('moodsic-billing-ready',()=>window.MoodSicBilling?.refresh());
     const app=document.querySelector('main.app');
     if(app) app.insertBefore(section,app.querySelector('.layout'));
   }
