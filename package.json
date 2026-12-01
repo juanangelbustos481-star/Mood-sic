@@ -36,7 +36,8 @@
       "electron/**/*",
       "package.json",
       "catalog.js",
-      "catalog.json"
+      "catalog.json",
+      "plans.js"
     ],
     "win": {
       "target": [
