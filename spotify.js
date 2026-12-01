@@ -81,8 +81,20 @@
       token = getToken();
       r = await fetch('https://api.spotify.com/v1/' + path, { headers: { Authorization: 'Bearer ' + token.access_token } });
     }
-    const data = await r.json();
-    if (!r.ok) throw new Error(data.error?.message || 'Spotify no pudo completar la búsqueda.');
+    const raw = await r.text();
+    let data;
+    try { data = raw ? JSON.parse(raw) : {}; }
+    catch { data = { error: { message: raw || 'Spotify devolvió una respuesta no válida.' } }; }
+    if (!r.ok) {
+      const message = data.error?.message || 'Spotify no pudo completar la búsqueda.';
+      if (/active premium subscription required/i.test(message)) {
+        throw new Error('Spotify exige que la cuenta propietaria de esta aplicación tenga una suscripción Premium activa. Revisa que tu cuenta de Spotify Developer tenga Premium y que hayas iniciado sesión con esa misma cuenta.');
+      }
+      if (r.status === 403) {
+        throw new Error('Spotify rechazó el acceso (403): ' + message + ' Comprueba que la cuenta esté autorizada en Users Management de tu aplicación.');
+      }
+      throw new Error('Spotify (' + r.status + '): ' + message);
+    }
     return data;
   }
   function mount() {
