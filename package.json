@@ -5,7 +5,7 @@
   "description": "Mood-sic: reproductor musical y compañero de emociones",
   "main": "electron/main.cjs",
   "scripts": {
-    "start:web": "npx serve .",
+    "start:web": "npx serve . -l 8888",
     "android:add": "npx cap add android",
     "android:sync": "npx cap sync android",
     "android:open": "npx cap open android",
@@ -25,8 +25,23 @@
   "build": {
     "appId": "com.moodsic.app",
     "productName": "Mood-sic",
-    "directories": { "output": "dist" },
-    "files": ["index.html", "mobile.css", "manifest.json", "sw.js", "electron/**/*", "package.json"],
-    "win": { "target": ["nsis"] }
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "index.html",
+      "mobile.css",
+      "manifest.json",
+      "sw.js",
+      "electron/**/*",
+      "package.json",
+      "spotify.js",
+      "callback/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    }
   }
 }
