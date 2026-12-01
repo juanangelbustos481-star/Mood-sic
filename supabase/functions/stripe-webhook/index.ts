@@ -3,7 +3,7 @@ import Stripe from "npm:stripe@18.5.0";
 
 const stripeKey = Deno.env.get("STRIPE_SECRET_KEY")!;
 const webhookSecret = Deno.env.get("STRIPE_WEBHOOK_SECRET")!;
-const stripe = new Stripe(stripeKey);
+const stripe = stripeKey ? new Stripe(stripeKey) : null;
 const cryptoProvider = Stripe.createSubtleCryptoProvider();
 
 async function saveSubscription(subscription: Stripe.Subscription) {
@@ -34,13 +34,13 @@ async function saveSubscription(subscription: Stripe.Subscription) {
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
-  if (!stripeKey || !webhookSecret) return new Response("Webhook not configured", { status: 503 });
+  if (!stripe || !webhookSecret) return new Response("Webhook not configured", { status: 503 });
   const signature = req.headers.get("Stripe-Signature");
   if (!signature) return new Response("Missing Stripe-Signature", { status: 400 });
   let event: Stripe.Event;
   try {
     const body = await req.text();
-    event = await stripe.webhooks.constructEventAsync(body, signature, webhookSecret, undefined, cryptoProvider);
+    event = await stripe!.webhooks.constructEventAsync(body, signature, webhookSecret, undefined, cryptoProvider);
   } catch (error) {
     console.error("Stripe webhook signature verification failed:", error);
     return new Response("Invalid signature", { status: 400 });
@@ -52,7 +52,7 @@ Deno.serve(async (req) => {
     } else if (event.type === "checkout.session.completed") {
       const session = event.data.object as Stripe.Checkout.Session;
       if (session.mode === "subscription" && session.subscription) {
-        const subscription = await stripe.subscriptions.retrieve(String(session.subscription));
+        const subscription = await stripe!.subscriptions.retrieve(String(session.subscription));
         await saveSubscription(subscription);
       }
     }
