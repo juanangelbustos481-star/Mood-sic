@@ -152,3 +152,15 @@ body{background:linear-gradient(160deg,#e7f3ff 0%,#f4f7ff 48%,#fff5fa 100%);colo
 @media(prefers-reduced-motion:reduce){
  .penguin,.penguin .bird,.penguin .bubble,.penguin .bubble:before{animation:none!important}
 }
+
+
+/* Saludo de bienvenida: el pingüino levanta su manita al abrir Mood-sic */
+.penguin .bird{position:relative}
+.penguin .bird:after{content:"👋";position:absolute;right:-17px;top:5px;font-size:.38em;opacity:0;transform:rotate(-35deg) scale(.65);transform-origin:75% 85%;pointer-events:none}
+.penguin.pet-welcome .bird{animation:ms-welcome-bounce .65s ease-in-out 3}
+.penguin.pet-welcome .bird:after{opacity:1;animation:ms-welcome-wave .42s ease-in-out 6}
+.penguin.pet-welcome .bubble{animation:ms-welcome-cloud .55s ease-out}
+@keyframes ms-welcome-wave{0%,100%{transform:rotate(-35deg) scale(.65)}50%{transform:rotate(28deg) scale(1.08)}}
+@keyframes ms-welcome-bounce{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-9px) rotate(-5deg)}}
+@keyframes ms-welcome-cloud{0%{transform:scale(.82);opacity:.5}100%{transform:scale(1);opacity:1}}
+@media(prefers-reduced-motion:reduce){.penguin.pet-welcome .bird,.penguin.pet-welcome .bird:after,.penguin.pet-welcome .bubble{animation:none!important}.penguin.pet-welcome .bird:after{opacity:1}}
