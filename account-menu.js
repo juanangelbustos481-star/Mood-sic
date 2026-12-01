@@ -14,6 +14,8 @@
  panel.append(plans,profile,logout);wrap.append(toggle,panel);actions.append(wrap);
  const planSection=document.getElementById('moodsic-plans');if(planSection)planSection.hidden=true;
  const account=document.getElementById('ms-account');
+ const hideProfileLogout=()=>{const oldLogout=document.getElementById('ms-logout');if(oldLogout)oldLogout.style.display='none';};
+ const profileHead=document.querySelector('.ms-profile-head');if(profileHead){new MutationObserver(hideProfileLogout).observe(profileHead,{childList:true});hideProfileLogout();}
  let signedIn=false;
  function setSignedIn(value){signedIn=!!value;if(account)account.hidden=signedIn;logout.hidden=!signedIn;}
  document.addEventListener('moodsic-auth-state',e=>setSignedIn(!!e.detail?.signedIn));
