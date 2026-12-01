@@ -120,13 +120,16 @@
    const title=track.querySelector('.track-info strong')?.textContent||'Canción';
    const artist=track.querySelector('.track-info small')?.textContent||'';
    const savedIds=JSON.parse(localStorage.getItem('ms_favs')||'[]');
-   if(!savedIds.includes(songId)){
-    const {error}=await client.from('user_favorites').delete().eq('user_id',user.id).eq('song_id',songId);
-    if(error)say(translate(error),true);else say('Favorito quitado de tu cuenta.');
-   }else{
+   if(savedIds.includes(songId)){
     const {error}=await client.from('user_favorites').upsert({user_id:user.id,song_id:songId,title,artist},{onConflict:'user_id,song_id'});
     if(error)say(translate(error),true);else say('Favorito guardado en tu cuenta.');
+   }else{
+    const {error}=await client.from('user_favorites').delete().eq('user_id',user.id).eq('song_id',songId);
+    if(error){say(translate(error),true);return;}
+    cloudFavorites=cloudFavorites.filter(item=>item.song_id!==songId);
+    say('Favorito quitado de tu cuenta.');
    }
+   await loadCloudActivity(user);
   }
   async function savePlay(button){
    const user=await currentUser();if(!user)return;
