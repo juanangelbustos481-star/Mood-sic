@@ -103,12 +103,13 @@
    const {data:favoriteRows,error}=await client.from('user_favorites').select('song_id,title,artist,created_at').eq('user_id',user.id).order('created_at',{ascending:false});
    if(error){say('No se pudieron recuperar tus favoritos: '+translate(error),true);return;}
    window.MoodSicSync?.setCloudFavorites(favoriteRows||[]);
-   const [{count:playCount, error:playError},{count:moodCount,error:moodError}]=await Promise.all([
-    client.from('listening_history').select('*',{count:'exact',head:true}).eq('user_id',user.id),
-    client.from('mood_history').select('*',{count:'exact',head:true}).eq('user_id',user.id)
+   const [{data:historyRows,count:playCount,error:playError},{data:moodRows,count:moodCount,error:moodError}]=await Promise.all([
+    client.from('listening_history').select('song_id,title,artist,played_at',{count:'exact'}).eq('user_id',user.id).order('played_at',{ascending:false}).limit(30),
+    client.from('mood_history').select('mood,created_at',{count:'exact'}).eq('user_id',user.id).order('created_at',{ascending:false}).limit(500)
    ]);
-   if(playError||moodError)say('Favoritos recuperados; no se pudo consultar toda la actividad.');
-   else if((favoriteRows||[]).length||playCount||moodCount)say('Datos recuperados de tu cuenta: '+(favoriteRows||[]).length+' favoritos, '+(playCount||0)+' reproducciones y '+(moodCount||0)+' estados de ánimo.');
+   if(playError||moodError){say('Favoritos recuperados, pero no se pudo cargar todo el historial: '+translate(playError||moodError),true);return;}
+   window.MoodSicSync?.setCloudActivity(historyRows||[],moodRows||[],playCount||0);
+   say('Datos recuperados: '+(favoriteRows||[]).length+' favoritos, '+(playCount||0)+' reproducciones y '+(moodCount||0)+' estados de ánimo.');
   }
   async function saveFavorite(button){
    const user=await currentUser();if(!user){say('Inicia sesión para guardar favoritos.',true);return;}
@@ -147,7 +148,7 @@
   if(session){await loadProfile(session.user);await loadCloudActivity(session.user);say('Sesión activa: '+session.user.email);}
   client.auth.onAuthStateChange((event,session)=>{
    if(event==='SIGNED_OUT'){$('ms-profile-name').textContent='Tu perfil ♡';emailLine.textContent='';}
-   else if(session)Promise.resolve().then(()=>loadProfile(session.user));
+   else if(session)Promise.resolve().then(async()=>{await loadProfile(session.user);await loadCloudActivity(session.user);});
   });
  }
 })();
