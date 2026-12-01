@@ -68,7 +68,8 @@
     const {data,error}=await client.auth.signInWithPassword({email,password});
     if(error)throw error;
     await loadProfile(data.user);
-    say('¡Bienvenido/a! Has iniciado sesión.');
+    await loadCloudActivity(data.user);
+    say('¡Bienvenido/a! Tus datos se han sincronizado.');
    }catch(err){say(translate(err),true);}
    finally{btn.disabled=false;btn.textContent='Iniciar sesión';}
   };
@@ -97,13 +98,26 @@
   logout.onclick=async()=>{const {error}=await client.auth.signOut();if(error)say(translate(error),true);else say('Has cerrado sesión.');};
   // Sincronización básica de favoritos, reproducciones y emociones por cuenta
   async function currentUser(){const {data:{user}}=await client.auth.getUser();return user;}
+  async function loadCloudActivity(user){
+   if(!user)return;
+   const {data:favoriteRows,error}=await client.from('user_favorites').select('song_id,title,artist,created_at').eq('user_id',user.id).order('created_at',{ascending:false});
+   if(error){say('No se pudieron recuperar tus favoritos: '+translate(error),true);return;}
+   window.MoodSicSync?.setCloudFavorites(favoriteRows||[]);
+   const [{count:playCount, error:playError},{count:moodCount,error:moodError}]=await Promise.all([
+    client.from('listening_history').select('*',{count:'exact',head:true}).eq('user_id',user.id),
+    client.from('mood_history').select('*',{count:'exact',head:true}).eq('user_id',user.id)
+   ]);
+   if(playError||moodError)say('Favoritos recuperados; no se pudo consultar toda la actividad.');
+   else if((favoriteRows||[]).length||playCount||moodCount)say('Datos recuperados de tu cuenta: '+(favoriteRows||[]).length+' favoritos, '+(playCount||0)+' reproducciones y '+(moodCount||0)+' estados de ánimo.');
+  }
   async function saveFavorite(button){
    const user=await currentUser();if(!user){say('Inicia sesión para guardar favoritos.',true);return;}
    const track=button.closest('.track');if(!track)return;
    const songId=button.dataset.fav;
    const title=track.querySelector('.track-info strong')?.textContent||'Canción';
    const artist=track.querySelector('.track-info small')?.textContent||'';
-   if(button.textContent.trim()==='♥'){
+   const savedIds=JSON.parse(localStorage.getItem('ms_favs')||'[]');
+   if(!savedIds.includes(songId)){
     const {error}=await client.from('user_favorites').delete().eq('user_id',user.id).eq('song_id',songId);
     if(error)say(translate(error),true);else say('Favorito quitado de tu cuenta.');
    }else{
@@ -130,7 +144,7 @@
    });
   });
   const {data:{session}}=await client.auth.getSession();
-  if(session){await loadProfile(session.user);say('Sesión activa: '+session.user.email);}
+  if(session){await loadProfile(session.user);await loadCloudActivity(session.user);say('Sesión activa: '+session.user.email);}
   client.auth.onAuthStateChange((event,session)=>{
    if(event==='SIGNED_OUT'){$('ms-profile-name').textContent='Tu perfil ♡';emailLine.textContent='';}
    else if(session)Promise.resolve().then(()=>loadProfile(session.user));
