@@ -31,6 +31,10 @@
     "files": [
       "index.html",
       "mobile.css",
+      "redesign.css",
+      "redesign.js",
+      "screens.css",
+      "screens.js",
       "manifest.json",
       "sw.js",
       "electron/**/*",
