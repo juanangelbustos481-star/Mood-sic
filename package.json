@@ -35,7 +35,8 @@
       "sw.js",
       "electron/**/*",
       "package.json",
-      "spotify.js",
+      "catalog.js",
+      "catalog.json",
       "callback/**/*"
     ],
     "win": {
