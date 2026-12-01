@@ -103,3 +103,52 @@ body{background:linear-gradient(160deg,#e7f3ff 0%,#f4f7ff 48%,#fff5fa 100%);colo
  .penguin .bird{font-size:62px!important}
  .penguin .bubble{max-width:175px;font-size:11px!important;padding:10px 13px!important}
 }
+
+
+/* Animaciones naturales de la mascota */
+.penguin .bird{
+  transform-origin:50% 88%;
+  animation:ms-pet-idle 2.8s ease-in-out infinite;
+  will-change:transform;
+}
+.penguin .bubble{animation:ms-cloud-float 3.4s ease-in-out infinite}
+.penguin .bubble:before{animation:ms-cloud-dot 2.4s ease-in-out infinite}
+.penguin.pet-hop .bird{animation:ms-pet-hop .72s cubic-bezier(.2,.8,.3,1)}
+.penguin.pet-dance .bird{animation:ms-pet-dance 1.15s ease-in-out}
+.penguin.pet-wiggle .bird{animation:ms-pet-wiggle .65s ease-in-out}
+.penguin.pet-happy .bubble{animation:ms-cloud-pop .45s ease-out}
+@keyframes ms-pet-idle{
+  0%,100%{transform:translateY(0) rotate(0) scale(1)}
+  25%{transform:translateY(-3px) rotate(-2deg) scale(1.015)}
+  50%{transform:translateY(0) rotate(0) scale(1)}
+  75%{transform:translateY(-2px) rotate(2deg) scale(1.01)}
+}
+@keyframes ms-cloud-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes ms-cloud-dot{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@keyframes ms-pet-hop{
+  0%{transform:translateY(0) scale(1,1)}
+  35%{transform:translateY(-32px) scale(.96,1.06)}
+  65%{transform:translateY(0) scale(1.08,.92)}
+  100%{transform:translateY(0) scale(1)}
+}
+@keyframes ms-pet-dance{
+  0%,100%{transform:rotate(0) translateY(0)}
+  20%{transform:rotate(-16deg) translateY(-7px)}
+  40%{transform:rotate(16deg) translateY(-12px)}
+  60%{transform:rotate(-16deg) translateY(-7px)}
+  80%{transform:rotate(16deg) translateY(-10px)}
+}
+@keyframes ms-pet-wiggle{
+  0%,100%{transform:rotate(0)}
+  25%{transform:rotate(-12deg) scale(1.06)}
+  50%{transform:rotate(12deg) scale(1.06)}
+  75%{transform:rotate(-8deg)}
+}
+@keyframes ms-cloud-pop{
+  0%{transform:scale(.75);opacity:.5}
+  75%{transform:scale(1.08)}
+  100%{transform:scale(1);opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+ .penguin,.penguin .bird,.penguin .bubble,.penguin .bubble:before{animation:none!important}
+}
