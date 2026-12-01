@@ -1,36 +1,105 @@
-/* Autenticación real de Mood-sic mediante Supabase Auth */
-(()=> {
+/* Autenticación y perfil real de Mood-sic mediante Supabase */
+(()=>{
  const cfg=window.MOOD_SIC_SUPABASE||{};
  const $=id=>document.getElementById(id);
  const status=document.createElement('p');
  status.id='ms-auth-status';status.className='ms-auth-status';status.setAttribute('role','status');
- const form=$('ms-login');
- if(form){const reset=document.createElement('button');reset.type='button';reset.id='ms-reset-password';reset.className='ms-link';reset.textContent='¿Olvidaste tu contraseña?';form.append(reset);form.append(status);}
+ const login=$('ms-login');
+ if(login){
+  const reset=document.createElement('button');reset.type='button';reset.id='ms-reset-password';reset.className='ms-link';reset.textContent='¿Olvidaste tu contraseña?';login.append(reset,status);
+ }
  const register=$('ms-register');
- if(register){const confirm=document.createElement('label');confirm.innerHTML='Confirmar contraseña<input id="ms-confirm-password" type="password" placeholder="Repite tu contraseña" required minlength="6">';register.insertBefore(confirm,register.querySelector('button'));}
+ if(register){
+  const confirm=document.createElement('label');
+  confirm.innerHTML='Confirmar contraseña<input id="ms-confirm-password" type="password" placeholder="Repite tu contraseña" required minlength="6">';
+  register.insertBefore(confirm,register.querySelector('button'));
+ }
  function say(message,error=false){status.textContent=message;status.dataset.error=error?'true':'false';}
- function ready(){return window.supabase&&cfg.url&&cfg.anonKey;}
- if(!cfg.url||!cfg.anonKey){say('Falta conectar el proyecto de autenticación. El siguiente paso es configurar Supabase.',true);return;}
- const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';script.onload=init;script.onerror=()=>say('No se pudo cargar el servicio de cuentas. Comprueba tu conexión a Internet.',true);document.head.append(script);
+ if(!cfg.url||!cfg.anonKey){say('Falta conectar el proyecto de autenticación.',true);return;}
+ const script=document.createElement('script');
+ script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+ script.onload=init;
+ script.onerror=()=>say('No se pudo cargar el servicio de cuentas. Comprueba tu conexión a Internet.',true);
+ document.head.append(script);
  async function init(){
   if(!window.supabase?.createClient){say('No se pudo iniciar el servicio de cuentas.',true);return;}
   const client=window.supabase.createClient(cfg.url,cfg.anonKey);
-  const translate=e=>{const m=(e?.message||'').toLowerCase();if(m.includes('invalid login'))return 'Correo o contraseña incorrectos.';if(m.includes('already registered'))return 'Ese correo ya tiene una cuenta. Intenta iniciar sesión.';if(m.includes('password'))return 'La contraseña debe tener al menos 6 caracteres.';if(m.includes('rate limit'))return 'Demasiados intentos. Espera un momento y vuelve a intentarlo.';return e?.message||'Ocurrió un error. Inténtalo de nuevo.';};
+  const profileHead=$('ms-profile').querySelector('.ms-profile-head');
+  let emailLine=$('ms-profile-email');
+  if(!emailLine){emailLine=document.createElement('p');emailLine.id='ms-profile-email';emailLine.className='ms-profile-email';profileHead.append(emailLine);}
+  const translate=e=>{
+   const m=(e?.message||'').toLowerCase();
+   if(m.includes('invalid login'))return 'Correo o contraseña incorrectos.';
+   if(m.includes('already registered'))return 'Ese correo ya tiene una cuenta. Intenta iniciar sesión.';
+   if(m.includes('password'))return 'La contraseña debe tener al menos 6 caracteres.';
+   if(m.includes('rate limit'))return 'Demasiados intentos. Espera un momento y vuelve a intentarlo.';
+   if(m.includes('row-level security')||m.includes('permission denied'))return 'No tienes permiso para realizar esta acción. Revisa las políticas de profiles.';
+   return e?.message||'Ocurrió un error. Inténtalo de nuevo.';
+  };
+  async function loadProfile(user){
+   if(!user)return;
+   const {data,error}=await client.from('profiles').select('username,email').eq('id',user.id).maybeSingle();
+   if(error){say('Iniciaste sesión, pero no pudimos cargar tu perfil: '+translate(error),true);return;}
+   const name=data?.username||user.user_metadata?.display_name||user.email.split('@')[0];
+   $('ms-profile-name').textContent=name+' ♡';
+   emailLine.textContent=data?.email||user.email||'';
+  }
   $('ms-register').onsubmit=async e=>{
-   e.preventDefault();const inputs=e.currentTarget.querySelectorAll('input');const name=inputs[0].value.trim(),email=inputs[1].value.trim(),password=inputs[2].value,confirm=$('ms-confirm-password').value;
+   e.preventDefault();
+   const inputs=e.currentTarget.querySelectorAll('input');
+   const name=inputs[0].value.trim(),email=inputs[1].value.trim(),password=inputs[2].value,confirm=$('ms-confirm-password').value;
    if(password!==confirm){say('Las contraseñas no coinciden.',true);return;}
    const btn=e.currentTarget.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Creando cuenta…';
-   try{const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:location.origin}});if(error)throw error;say(data.session?'¡Cuenta creada! Ya puedes usar Mood-sic.':'Te enviamos un correo para confirmar tu cuenta. Revisa también Spam.');if(data.user)$('ms-profile-name').textContent=name+' ♡';}
-   catch(err){say(translate(err),true);}finally{btn.disabled=false;btn.textContent='Crear cuenta';}
+   try{
+    const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:location.origin}});
+    if(error)throw error;
+    if(data.session&&data.user)await loadProfile(data.user);
+    else if(data.user)$('ms-profile-name').textContent=name+' ♡';
+    say(data.session?'¡Cuenta creada! Tu perfil está listo.':'Te enviamos un correo para confirmar tu cuenta. Revisa también Spam.');
+   }catch(err){say(translate(err),true);}
+   finally{btn.disabled=false;btn.textContent='Crear cuenta';}
   };
   $('ms-login').onsubmit=async e=>{
-   e.preventDefault();const inputs=e.currentTarget.querySelectorAll('input');const email=inputs[0].value.trim(),password=inputs[1].value;const btn=e.currentTarget.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Iniciando…';
-   try{const {data,error}=await client.auth.signInWithPassword({email,password});if(error)throw error;const name=data.user.user_metadata?.display_name||email.split('@')[0];$('ms-profile-name').textContent=name+' ♡';say('¡Bienvenido/a, '+name+'! Has iniciado sesión.');}
-   catch(err){say(translate(err),true);}finally{btn.disabled=false;btn.textContent='Iniciar sesión';}
+   e.preventDefault();
+   const inputs=e.currentTarget.querySelectorAll('input');
+   const email=inputs[0].value.trim(),password=inputs[1].value;
+   const btn=e.currentTarget.querySelector('button[type=submit]');btn.disabled=true;btn.textContent='Iniciando…';
+   try{
+    const {data,error}=await client.auth.signInWithPassword({email,password});
+    if(error)throw error;
+    await loadProfile(data.user);
+    say('¡Bienvenido/a! Has iniciado sesión.');
+   }catch(err){say(translate(err),true);}
+   finally{btn.disabled=false;btn.textContent='Iniciar sesión';}
   };
-  $('ms-reset-password').onclick=async()=>{const email=$('ms-login').querySelector('input[type=email]').value.trim();if(!email){say('Escribe tu correo para enviarte el enlace de recuperación.',true);return;}try{const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin});if(error)throw error;say('Si el correo está registrado, recibirás un enlace para restablecer tu contraseña.');}catch(err){say(translate(err),true);}};
-  const {data:{session}}=await client.auth.getSession();if(session){const name=session.user.user_metadata?.display_name||session.user.email.split('@')[0];$('ms-profile-name').textContent=name+' ♡';say('Sesión activa: '+session.user.email);}
-  client.auth.onAuthStateChange((_event,session)=>{if(session){const name=session.user.user_metadata?.display_name||session.user.email.split('@')[0];$('ms-profile-name').textContent=name+' ♡';}else $('ms-profile-name').textContent='Tu perfil ♡';});
-  const logout=document.createElement('button');logout.id='ms-logout';logout.className='ms-secondary';logout.textContent='Cerrar sesión';$('ms-profile').querySelector('.ms-profile-head').append(logout);logout.onclick=async()=>{const {error}=await client.auth.signOut();if(error)say(translate(error),true);else say('Has cerrado sesión.');};
+  $('ms-reset-password').onclick=async()=>{
+   const email=$('ms-login').querySelector('input[type=email]').value.trim();
+   if(!email){say('Escribe tu correo para enviarte el enlace de recuperación.',true);return;}
+   try{const {error}=await client.auth.resetPasswordForEmail(email,{redirectTo:location.origin});if(error)throw error;say('Si el correo está registrado, recibirás un enlace para restablecer tu contraseña.');}
+   catch(err){say(translate(err),true);}
+  };
+  $('ms-edit-profile').onclick=async()=>{
+   const {data:{user}}=await client.auth.getUser();
+   if(!user){say('Inicia sesión para editar tu perfil.',true);return;}
+   const current=$('ms-profile-name').textContent.replace(/\s*♡$/,'');
+   const name=prompt('¿Qué nombre quieres mostrar en tu perfil?',current);
+   if(name===null)return;
+   if(!name.trim()){say('El nombre no puede estar vacío.',true);return;}
+   const clean=name.trim();
+   const {error}=await client.from('profiles').update({username:clean}).eq('id',user.id);
+   if(error){say(translate(error),true);return;}
+   const {error:metaError}=await client.auth.updateUser({data:{display_name:clean}});
+   $('ms-profile-name').textContent=clean+' ♡';
+   if(metaError)say('Nombre actualizado en tu perfil.');else say('Nombre de perfil actualizado correctamente.');
+  };
+  const logout=document.createElement('button');
+  logout.id='ms-logout';logout.className='ms-secondary';logout.textContent='Cerrar sesión';profileHead.append(logout);
+  logout.onclick=async()=>{const {error}=await client.auth.signOut();if(error)say(translate(error),true);else say('Has cerrado sesión.');};
+  const {data:{session}}=await client.auth.getSession();
+  if(session){await loadProfile(session.user);say('Sesión activa: '+session.user.email);}
+  client.auth.onAuthStateChange((event,session)=>{
+   if(event==='SIGNED_OUT'){$('ms-profile-name').textContent='Tu perfil ♡';emailLine.textContent='';}
+   else if(session)Promise.resolve().then(()=>loadProfile(session.user));
+  });
  }
 })();
