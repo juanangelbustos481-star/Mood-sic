@@ -17,7 +17,7 @@
  const hideProfileLogout=()=>{const oldLogout=document.getElementById('ms-logout');if(oldLogout)oldLogout.style.display='none';};
  const profileHead=document.querySelector('.ms-profile-head');if(profileHead){new MutationObserver(hideProfileLogout).observe(profileHead,{childList:true});hideProfileLogout();}
  let signedIn=false;
- function setSignedIn(value){signedIn=!!value;if(account)account.hidden=signedIn;logout.hidden=!signedIn;}
+ function setSignedIn(value){signedIn=!!value;if(account)account.hidden=signedIn;logout.hidden=!signedIn;plans.hidden=!signedIn;if(planSection&&!signedIn)planSection.hidden=true;}
  document.addEventListener('moodsic-auth-state',e=>setSignedIn(!!e.detail?.signedIn));
  setSignedIn(false);
  function close(){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}
