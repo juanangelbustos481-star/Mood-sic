@@ -27,6 +27,7 @@
   const profileHead=$('ms-profile').querySelector('.ms-profile-head');
   let emailLine=$('ms-profile-email');
   if(!emailLine){emailLine=document.createElement('p');emailLine.id='ms-profile-email';emailLine.className='ms-profile-email';profileHead.append(emailLine);}
+  function setAuthUI(user){const account=$('ms-account');if(account)account.hidden=!!user;document.dispatchEvent(new CustomEvent('moodsic-auth-state',{detail:{signedIn:!!user}}));}
   const translate=e=>{
    const m=(e?.message||'').toLowerCase();
    if(m.includes('invalid login'))return 'Correo o contraseña incorrectos.';
@@ -53,7 +54,7 @@
    try{
     const {data,error}=await client.auth.signUp({email,password,options:{data:{display_name:name},emailRedirectTo:location.origin}});
     if(error)throw error;
-    if(data.session&&data.user)await loadProfile(data.user);
+    if(data.session&&data.user){await loadProfile(data.user);setAuthUI(data.user);}
     else if(data.user)$('ms-profile-name').textContent=name+' ♡';
     say(data.session?'¡Cuenta creada! Tu perfil está listo.':'Te enviamos un correo para confirmar tu cuenta. Revisa también Spam.');
    }catch(err){say(translate(err),true);}
@@ -68,6 +69,7 @@
     const {data,error}=await client.auth.signInWithPassword({email,password});
     if(error)throw error;
     await loadProfile(data.user);
+    setAuthUI(data.user);
     await loadCloudActivity(data.user);
     say('¡Bienvenido/a! Tus datos se han sincronizado.');
    }catch(err){say(translate(err),true);}
@@ -95,7 +97,7 @@
   };
   const logout=document.createElement('button');
   logout.id='ms-logout';logout.className='ms-secondary';logout.textContent='Cerrar sesión';profileHead.append(logout);
-  logout.onclick=async()=>{const {error}=await client.auth.signOut();if(error)say(translate(error),true);else say('Has cerrado sesión.');};
+  logout.onclick=async()=>{const {error}=await client.auth.signOut();if(error)say(translate(error),true);else{setAuthUI(null);say('Has cerrado sesión.');}};
   // Sincronización básica de favoritos, reproducciones y emociones por cuenta
   async function currentUser(){const {data:{user}}=await client.auth.getUser();return user;}
   async function loadCloudActivity(user){
@@ -145,10 +147,10 @@
    });
   });
   const {data:{session}}=await client.auth.getSession();
-  if(session){await loadProfile(session.user);await loadCloudActivity(session.user);say('Sesión activa: '+session.user.email);}
+  if(session){setAuthUI(session.user);await loadProfile(session.user);await loadCloudActivity(session.user);say('Sesión activa: '+session.user.email);}else setAuthUI(null);
   client.auth.onAuthStateChange((event,session)=>{
-   if(event==='SIGNED_OUT'){$('ms-profile-name').textContent='Tu perfil ♡';emailLine.textContent='';}
-   else if(session)Promise.resolve().then(async()=>{await loadProfile(session.user);await loadCloudActivity(session.user);});
+   if(event==='SIGNED_OUT'){$('ms-profile-name').textContent='Tu perfil ♡';emailLine.textContent='';setAuthUI(null);}
+   else if(session){setAuthUI(session.user);Promise.resolve().then(async()=>{await loadProfile(session.user);await loadCloudActivity(session.user);});}
   });
  }
 })();
