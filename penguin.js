@@ -13,6 +13,14 @@
   if(actionTimer)clearTimeout(actionTimer);
   actionTimer=setTimeout(()=>pet.classList.remove(kind),1300);
  };
+ const greet=()=>{
+  bubble.textContent='¡Hola! ¡Qué alegría verte! 👋';
+  pet.classList.remove('pet-welcome');
+  void bird.offsetWidth;
+  pet.classList.add('pet-welcome');
+  setTimeout(()=>pet.classList.remove('pet-welcome'),2600);
+ };
+ greet();
  const react=()=>{
   index=(index+1)%messages.length;
   bubble.textContent=messages[index];
