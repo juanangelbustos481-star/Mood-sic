@@ -59,3 +59,14 @@ body{background:linear-gradient(160deg,#e7f3ff 0%,#f4f7ff 48%,#fff5fa 100%);colo
  .player{padding:8px 12px calc(8px + env(safe-area-inset-bottom))}
  .player-inner{padding-right:40px}
 }
+
+
+/* Pingüino compañero: recorre la pantalla y responde al usuario */
+.penguin{position:fixed!important;right:12px;bottom:178px;width:min(270px,72vw);min-height:100px;padding:10px!important;gap:8px;z-index:7;border:1px solid #dce9ff;box-shadow:0 12px 30px #29457525;animation:ms-penguin-travel 10s ease-in-out infinite alternate;overflow:visible}
+.bird{display:grid;place-items:center;cursor:pointer;user-select:none;touch-action:manipulation;animation:ms-penguin-walk 1.4s ease-in-out infinite;outline:none}
+.bird:focus-visible{filter:drop-shadow(0 0 5px #4d82d5)}
+.bird:active{transform:scale(1.18)}
+.bubble{cursor:pointer}
+@keyframes ms-penguin-travel{0%{transform:translate(0,0)}35%{transform:translate(calc(-1 * min(28vw,170px)),-22px)}70%{transform:translate(calc(-1 * min(52vw,340px)),8px)}100%{transform:translate(calc(-1 * min(18vw,110px)),-32px)}}
+@keyframes ms-penguin-walk{0%,100%{translate:0 0;rotate:-3deg}50%{translate:0 -9px;rotate:3deg}}
+@media(max-width:740px){.penguin{right:8px;bottom:205px;width:min(235px,68vw);min-height:86px;padding:7px!important}.bird{font-size:54px!important}.bubble{font-size:11px;padding:8px;max-width:125px}}
