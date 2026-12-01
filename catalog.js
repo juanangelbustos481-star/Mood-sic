@@ -51,7 +51,7 @@
           cover.replaceChildren(img);
         }
         const info = $('div', { class: 'track-info' });
-        info.append($('strong', {}, track.title), $('small', {}, track.artist + (track.genre ? ' · ' + track.genre : '')));
+        info.append($('strong', {}, track.title), $('small', {}, track.artist + (track.genre ? ' · ' + track.genre : '')), $('small', { class: 'muted' }, track.attribution + ' · ' + track.license));
         const play = $('button', { type: 'button' }, '▶ Escuchar');
         play.addEventListener('click', () => {
           const src = safeUrl(track.audioUrl);
