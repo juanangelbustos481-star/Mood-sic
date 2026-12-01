@@ -24,6 +24,30 @@
  async function init(){
   if(!window.supabase?.createClient){say('No se pudo iniciar el servicio de cuentas.',true);return;}
   const client=window.supabase.createClient(cfg.url,cfg.anonKey);
+  window.MoodSicBilling = {
+   async invoke(name,body={}){
+    const {data,error}=await client.functions.invoke(name,{body});
+    if(error)throw new Error(data?.error||error.message||'No se pudo contactar con el sistema de pagos.');
+    if(data?.error)throw new Error(data.error);
+    return data;
+   },
+   async subscribe(plan){
+    try{const result=await this.invoke('stripe-checkout',{plan});if(!result.url)throw new Error('Stripe no devolvió el enlace de pago.');location.href=result.url;}
+    catch(error){alert(error.message);throw error;}
+   },
+   async manage(){
+    try{const result=await this.invoke('stripe-portal');if(!result.url)throw new Error('Stripe no devolvió el enlace de administración.');location.href=result.url;}
+    catch(error){alert(error.message);throw error;}
+   },
+   async refresh(){
+    const {data,error}=await client.from('subscriptions').select('plan_id,status,current_period_end,cancel_at_period_end,seats_limit,stripe_customer_id').maybeSingle();
+    if(error){console.error('No se pudo consultar la suscripción:',error);return null;}
+    window.dispatchEvent(new CustomEvent('moodsic-subscription-updated',{detail:{subscription:data||null}}));
+    return data||null;
+   }
+  };
+  window.dispatchEvent(new Event('moodsic-billing-ready'));
+
   const profileHead=$('ms-profile').querySelector('.ms-profile-head');
   let emailLine=$('ms-profile-email');
   if(!emailLine){emailLine=document.createElement('p');emailLine.id='ms-profile-email';emailLine.className='ms-profile-email';profileHead.append(emailLine);}
@@ -150,10 +174,10 @@
    });
   });
   const {data:{session}}=await client.auth.getSession();
-  if(session){setAuthUI(session.user);await loadProfile(session.user);await loadCloudActivity(session.user);say('Sesión activa: '+session.user.email);}else setAuthUI(null);
+  if(session){setAuthUI(session.user);await loadProfile(session.user);await loadCloudActivity(session.user);await window.MoodSicBilling.refresh();say('Sesión activa: '+session.user.email);}else setAuthUI(null);
   client.auth.onAuthStateChange((event,session)=>{
    if(event==='SIGNED_OUT'){$('ms-profile-name').textContent='Tu perfil ♡';emailLine.textContent='';setAuthUI(null);}
-   else if(session){setAuthUI(session.user);Promise.resolve().then(async()=>{await loadProfile(session.user);await loadCloudActivity(session.user);});}
+   else if(session){setAuthUI(session.user);Promise.resolve().then(async()=>{await loadProfile(session.user);await loadCloudActivity(session.user);await window.MoodSicBilling.refresh();});}
   });
  }
 })();
