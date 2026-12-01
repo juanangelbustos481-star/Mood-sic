@@ -56,6 +56,7 @@
     sessionStorage.removeItem(STATE_KEY);
     sessionStorage.removeItem(VERIFIER_KEY);
     history.replaceState({}, document.title, location.pathname);
+    location.replace('/');
     return true;
   }
   async function login() {
