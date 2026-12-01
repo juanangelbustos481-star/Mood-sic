@@ -32,7 +32,7 @@
       button.textContent=plan.current?'Plan gratuito':'Suscribirse';
       button.dataset.plan=plan.id;
       if(plan.current)button.disabled=true;
-      else button.addEventListener('click',async()=>{if(!window.MoodSicBilling){alert('El sistema de pagos todavía está iniciando. Vuelve a intentarlo.');return;}await window.MoodSicBilling.subscribe(plan.id);});
+      else button.addEventListener('click',async()=>{if(!window.MoodSicBilling){alert('El sistema de pagos todavía está iniciando. Vuelve a intentarlo.');return;}if(window.__moodsicSubscription&&['active','trialing','past_due'].includes(window.__moodsicSubscription.status)){await window.MoodSicBilling.manage();return;}await window.MoodSicBilling.subscribe(plan.id);});
       card.append(name,price,note,list,button);grid.append(card);
     }
     const subscriptionStatus=document.createElement('p');subscriptionStatus.id='ms-subscription-status';subscriptionStatus.className='muted';subscriptionStatus.style.cssText='font-size:13px;margin:14px 0 8px';subscriptionStatus.textContent='Inicia sesión para consultar o contratar una suscripción.';
@@ -42,15 +42,14 @@
     function updateSubscription(subscription){
       const status=document.getElementById('ms-subscription-status');
       const manageButton=document.getElementById('ms-manage-subscription');
+      window.__moodsicSubscription=subscription||null;
       const active=subscription&&['active','trialing','past_due'].includes(subscription.status);
       status.textContent=active?'Tu plan: '+(subscription.plan_id==='family'?'Familiar':'Premium')+' · Estado: '+subscription.status+(subscription.cancel_at_period_end?' · Se cancelará al terminar el periodo':''):'No tienes una suscripción activa. Puedes elegir Premium o Familiar.';
       manageButton.hidden=!subscription?.stripe_customer_id;
       grid.querySelectorAll('[data-plan]').forEach(button=>{
         const isCurrent=active&&button.dataset.plan===subscription.plan_id;
         button.textContent=isCurrent?'Tu plan actual':active?'Administrar suscripción':'Suscribirse';
-        button.onclick=isCurrent?()=>window.MoodSicBilling?.manage():active?()=>window.MoodSicBilling?.manage():null;
-        button.disabled=!!isCurrent;
-        if(active)button.onclick=()=>window.MoodSicBilling?.manage();
+        button.disabled=false;
       });
     }
     window.addEventListener('moodsic-subscription-updated',event=>updateSubscription(event.detail?.subscription));
