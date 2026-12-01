@@ -36,8 +36,7 @@
       "electron/**/*",
       "package.json",
       "catalog.js",
-      "catalog.json",
-      "callback/**/*"
+      "catalog.json"
     ],
     "win": {
       "target": [
