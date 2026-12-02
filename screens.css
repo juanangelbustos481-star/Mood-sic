@@ -46,3 +46,39 @@
 .ms-fav-playlist>span{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(140deg,#a9c9f2,#f3ddec);font-size:22px}
 .ms-fav-playlist div{flex:1;display:grid}.ms-fav-playlist small{color:#8290aa}
 @media(max-width:520px){.ms-auth-grid{grid-template-columns:1fr}.ms-screen-head{align-items:flex-start}.ms-big-icon{font-size:44px}.ms-screen h2{font-size:21px}.ms-suggest-grid{gap:6px}.ms-suggest-grid article{font-size:11px;padding:7px}.ms-cloud-art{min-height:112px}}
+
+
+/* Ajustes de interfaz Mood-sic · pantallas conectadas y diseño adaptable */
+.ms-screen{margin:16px 0 20px;overflow:hidden;background:linear-gradient(150deg,#fff 0%,#f5f8ff 100%);border:1px solid #dce8fb;box-shadow:0 10px 28px #46699b12}
+.ms-screen-head{padding:4px 2px 12px}
+.ms-screen-head .ms-big-icon{display:grid;place-items:center;width:76px;height:76px;flex:none;border-radius:24px;background:linear-gradient(145deg,#d9ebff,#f9e3f0);filter:drop-shadow(0 5px 8px #496b9b18)}
+.ms-auth-grid{align-items:stretch}
+.ms-auth-card{box-shadow:0 5px 18px #47689b0b}
+.ms-auth-card h3{font-size:17px}
+.ms-auth-card input:focus{outline:2px solid #9fc4f3;border-color:#739edc}
+.ms-primary,.ms-secondary,.ms-round{transition:transform .18s ease,filter .18s ease}
+.ms-primary:active,.ms-secondary:active,.ms-round:active{transform:scale(.97)}
+.ms-playlist-hero{grid-template-columns:minmax(0,1fr) auto;box-shadow:0 5px 16px #5475a00c}
+.ms-cloud-art{min-height:145px;letter-spacing:.3px}
+.ms-suggest-grid article{border:1px solid #e2ebfa;box-shadow:0 4px 12px #48699b0a}
+.ms-suggest-grid article div{height:82px}
+#ms-player-screen{border:0;box-shadow:0 12px 28px #263f7d22}
+.ms-player-art{width:min(100%,280px);box-shadow:0 12px 30px #172b5940}
+.ms-player-actions button{min-width:42px;min-height:42px}
+.ms-player-actions #ms-toggle{box-shadow:0 5px 16px #152b5a35}
+.ms-profile-head{padding:12px 8px 18px}
+.ms-avatar{box-shadow:0 5px 20px #45699b22}
+.ms-profile-stats article{border:1px solid #e0eafb}
+.ms-fav-playlist{border:1px solid #e0eafb}
+.ms-note{line-height:1.5}
+@media(max-width:520px){
+ .ms-screen{padding:15px;border-radius:21px}
+ .ms-screen-head{gap:8px}
+ .ms-screen-head .ms-big-icon{width:60px;height:60px;border-radius:19px;font-size:42px}
+ .ms-auth-grid{grid-template-columns:1fr}
+ .ms-playlist-hero{grid-template-columns:minmax(0,1fr) auto}
+ .ms-cloud-art{min-height:118px}
+ .ms-suggest-grid article div{height:62px}
+ #ms-player-screen{padding:18px 14px}
+ .ms-player-art{max-width:230px;margin:15px auto}
+}
