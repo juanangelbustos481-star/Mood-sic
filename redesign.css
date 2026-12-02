@@ -164,3 +164,31 @@ body{background:linear-gradient(160deg,#e7f3ff 0%,#f4f7ff 48%,#fff5fa 100%);colo
 @keyframes ms-welcome-bounce{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-9px) rotate(-5deg)}}
 @keyframes ms-welcome-cloud{0%{transform:scale(.82);opacity:.5}100%{transform:scale(1);opacity:1}}
 @media(prefers-reduced-motion:reduce){.penguin.pet-welcome .bird,.penguin.pet-welcome .bird:after,.penguin.pet-welcome .bubble{animation:none!important}.penguin.pet-welcome .bird:after{opacity:1}}
+
+
+/* Pulido final: proporciones, navegación y textos en pantallas pequeñas */
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{overflow-x:hidden}
+.app{width:min(100% - 28px,900px);margin-inline:auto}
+.top{gap:10px}
+.top>div:last-child{display:flex;align-items:center;gap:6px}
+.welcome,.panel{min-width:0}
+.track-info{min-width:0;flex:1}
+.track-info strong,.track-info small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.moodsic-nav{backdrop-filter:blur(14px)}
+.moodsic-nav button{min-width:0;white-space:nowrap}
+.moodsic-nav button:focus-visible{outline:2px solid #789bd4;outline-offset:2px}
+@media(max-width:740px){
+ .app{width:100%;max-width:560px;margin:0 auto}
+ .top{align-items:center}
+ .brand{min-width:0}
+ .brand h1{font-size:25px}
+ .moodsic-nav{left:9px;right:9px;bottom:calc(139px + env(safe-area-inset-bottom));}
+ .moodsic-nav button{font-size:10px;padding:7px 2px}
+ .penguin{right:10px;bottom:205px}
+}
+@media(max-width:380px){
+ .brand h1{font-size:22px}
+ .moodsic-nav{left:6px;right:6px;gap:2px}
+ .moodsic-nav button{font-size:9px}
+}
