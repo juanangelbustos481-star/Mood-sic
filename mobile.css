@@ -52,3 +52,31 @@
   .controls { gap:15px; }
   .player { padding-left:11px; padding-right:11px; }
 }
+/* Evitar que los nombres largos estiren la pantalla del celular */
+@media (max-width: 740px) {
+  .track {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+  }
+
+  .track-info {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .track-info strong,
+  .track-info small {
+    display: block;
+    max-width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .track-actions {
+    flex-shrink: 0;
+  }
+}

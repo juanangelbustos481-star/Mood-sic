@@ -4,3 +4,17 @@ android/.gradle/
 android/build/
 .DS_Store
 *.log
+# Archivos locales de Android Studio
+android/.idea/
+android/local.properties
+
+# Archivos temporales de Git y Windows
+FETCH_HEAD
+remote
+git
+node
+# Archivos generados por Android Studio y Gradle
+**/.gradle/
+**/.idea/
+**/build/
+**/local.properties

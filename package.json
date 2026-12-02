@@ -13,11 +13,11 @@
     "windows:build": "electron-builder --win nsis"
   },
   "dependencies": {
-    "@capacitor/android": "^7.4.3",
-    "@capacitor/core": "^7.4.3"
+    "@capacitor/android": "^7.6.11",
+    "@capacitor/core": "^7.6.11"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.3",
+    "@capacitor/cli": "^7.6.11",
     "electron": "^36.4.0",
     "electron-builder": "^26.0.12",
     "serve": "^14.2.4"
