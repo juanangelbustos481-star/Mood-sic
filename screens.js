@@ -32,7 +32,19 @@
  document.getElementById('ms-register').onsubmit=e=>{e.preventDefault();alert('El formulario está preparado visualmente. El registro real se habilitará al integrar autenticación segura.');};
  document.getElementById('ms-edit-profile').onclick=()=>{const n=prompt('¿Qué nombre quieres mostrar en tu perfil?');if(n)document.getElementById('ms-profile-name').textContent=n+' ♡';};
  const nav=document.querySelector('.moodsic-nav');
- if(nav){nav.querySelector('[data-target="home"]')?.setAttribute('data-target','home');const items=[['account','Cuenta','♙','ms-account'],['home','Inicio','⌂',''],['search','Buscar','⌕',''],['music','Tu música','♫',''],['profile','Perfil','☻','ms-profile']];nav.innerHTML=items.map(([key,label,icon,id])=>'<button data-target="'+key+'"><span>'+icon+'</span>'+label+'</button>').join('');nav.addEventListener('click',e=>{const b=e.target.closest('button[data-target]');if(!b)return;const id=({account:'ms-account',home:'',search:'',music:'',profile:'ms-profile'})[b.dataset.target];if(id)document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});else if(b.dataset.target==='search')document.getElementById('search')?.scrollIntoView({behavior:'smooth',block:'center'});else if(b.dataset.target==='music')document.querySelector('.layout')?.scrollIntoView({behavior:'smooth'});});}
+ if(nav){
+  const items=[['home','Inicio','⌂'],['search','Buscar','⌕'],['music','Tu música','♫'],['profile','Perfil','☻']];
+  nav.innerHTML=items.map(([key,label,icon])=>'<button type="button" data-target="'+key+'"><span>'+icon+'</span>'+label+'</button>').join('');
+  const targets={home:document.querySelector('.hero'),search:document.getElementById('search'),music:document.querySelector('.layout'),profile:document.getElementById('ms-profile')};
+  nav.addEventListener('click',e=>{
+   const b=e.target.closest('button[data-target]');if(!b)return;
+   nav.querySelectorAll('button').forEach(x=>{x.classList.toggle('active',x===b);if(x===b)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});
+   const target=targets[b.dataset.target];
+   if(b.dataset.target==='search'){target?.scrollIntoView({behavior:'smooth',block:'center'});target?.focus();}
+   else target?.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  nav.querySelector('[data-target="home"]')?.classList.add('active');
+ }
  const refreshProfile=()=>{const min=document.getElementById('minutes')?.textContent||'0';const mood=document.getElementById('topMood')?.textContent||'—';document.getElementById('ms-profile-minutes').textContent=min;document.getElementById('ms-profile-mood').textContent=mood;};
  new MutationObserver(refreshProfile).observe(document.getElementById('minutes'),{childList:true,subtree:true});new MutationObserver(refreshProfile).observe(document.getElementById('topMood'),{childList:true,subtree:true});refreshProfile();
  new MutationObserver(()=>{const t=document.getElementById('title')?.textContent||'Elige una canción';const a=document.getElementById('artist')?.textContent||'Tu música te espera';document.getElementById('ms-big-title').textContent=t;document.getElementById('ms-big-artist').textContent=a;}).observe(document.getElementById('title'),{childList:true,subtree:true});
