@@ -9,7 +9,7 @@
   const archive=document.getElementById('online-catalog');
   if(archive&&archive.parentNode===host)host.insertBefore(panel,archive.nextSibling);
   else host.insertBefore(panel,host.firstChild);
-  const input=panel.querySelector('input'),button=panel.querySelector('button'),status=panel.querySelector('[role="status]'),results=panel.querySelector('.ms-webmusic-results');
+  const input=panel.querySelector('input'),button=panel.querySelector('button'),status=panel.querySelector('[role="status"]'),results=panel.querySelector('.ms-webmusic-results');
   function jsonp(params){
     return new Promise((resolve,reject)=>{
       const callback='moodsicApple_'+Date.now()+'_'+Math.random().toString(36).slice(2);
