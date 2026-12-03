@@ -8,10 +8,12 @@
  const toggle=document.createElement('button');toggle.id='ms-menu-toggle';toggle.className='soft';toggle.type='button';toggle.textContent='☰';toggle.setAttribute('aria-label','Abrir menú');toggle.setAttribute('aria-expanded','false');
  const panel=document.createElement('div');panel.id='ms-menu-panel';panel.hidden=true;panel.style.cssText='position:absolute;right:0;top:calc(100% + 8px);z-index:30;width:205px;padding:8px;background:#fff;border:1px solid #dce8fb;border-radius:16px;box-shadow:0 12px 30px #20314d24';
  const makeButton=(id,label)=>{const b=document.createElement('button');b.id=id;b.type='button';b.textContent=label;b.style.cssText='display:block;width:100%;text-align:left;padding:11px;border-radius:11px;background:transparent;font-weight:650';return b;};
+ const downloads=makeButton('ms-menu-downloads','⬇ Descargas');
+ const install=makeButton('ms-menu-install','📲 Instalar / crear acceso directo');
  const plans=makeButton('ms-menu-plans','💎 Planes y suscripciones');
  const profile=makeButton('ms-menu-profile','👤 Mi perfil');
  const logout=makeButton('ms-menu-logout','↪ Cerrar sesión');
- panel.append(plans,profile,logout);wrap.append(toggle,panel);actions.append(wrap);
+ panel.append(downloads,install,plans,profile,logout);wrap.append(toggle,panel);actions.append(wrap);
  const account=document.getElementById('ms-account');
  const hideProfileLogout=()=>{const oldLogout=document.getElementById('ms-logout');if(oldLogout)oldLogout.style.display='none';};
  const profileHead=document.querySelector('.ms-profile-head');if(profileHead){new MutationObserver(hideProfileLogout).observe(profileHead,{childList:true});hideProfileLogout();}
@@ -28,6 +30,8 @@
  setSignedIn(false);
  function close(){panel.hidden=true;toggle.setAttribute('aria-expanded','false');}
  toggle.addEventListener('click',()=>{panel.hidden=!panel.hidden;toggle.setAttribute('aria-expanded',String(!panel.hidden));});
+ downloads.addEventListener('click',()=>{const a=document.createElement('a');a.href='./descargas/app-debug.apk';a.download='Mood-sic.apk';document.body.append(a);a.click();a.remove();close();});
+ install.addEventListener('click',()=>{const nativeButton=document.getElementById('install');if(nativeButton&&!nativeButton.hidden){nativeButton.click();}else{const toast=document.getElementById('toast');if(toast){toast.textContent='En Chrome: ⋮ > Instalar aplicación o Añadir a pantalla principal.';toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),3500);}}close();});
  plans.addEventListener('click',()=>{
   const section=document.getElementById('moodsic-plans');
   if(section){section.hidden=false;section.scrollIntoView({behavior:'smooth',block:'start'});}
