@@ -85,7 +85,7 @@
           const path=user.id+'/'+crypto.randomUUID()+'-'+clean;
           const {error:uploadError}=await client.storage.from(bucket).upload(path,audio,{contentType:audio.type,upsert:false});
           if(uploadError)throw uploadError;
-          const title=audio.name.replace(/\\.[^.]+$/,'');
+          const title=audio.name.replace(/\.[^.]+$/,'');
           const {data,error}=await client.from('shared_songs').insert({user_id:user.id,title,artist:'Comunidad Mood-sic',storage_path:path,mime_type:audio.type,size_bytes:audio.size,rights_confirmed:true}).select('id,title,artist,storage_path,mime_type,size_bytes,created_at').single();
           if(error){await client.storage.from(bucket).remove([path]);throw error;}
           tracks.unshift(data);addToPlayer(data);uploaded++;
