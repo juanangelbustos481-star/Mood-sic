@@ -1,9 +1,9 @@
-const CACHE='mood-sic-v19';
+const CACHE='mood-sic-v20';
 const ASSETS=[
   './','./index.html','./mobile.css','./redesign.css','./redesign.js',
   './screens.css','./screens.js','./auth.css','./auth-config.js','./auth.js',
   './cloud-audio.js','./penguin.js','./recommendations.js','./manifest.json',
-  './catalog.js','./catalog.json','./plans.js','./account-menu.js',
+  './catalog.js','./artist-search.js','./catalog.json','./plans.js','./account-menu.js',
   './statistics.js','./themes.js','./sleep-timer.js','./penguin-interactions.js',
   './playlists.js','./lyrics-search.js','./queue.js',
   './android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp',
