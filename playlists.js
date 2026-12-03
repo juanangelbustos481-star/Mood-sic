@@ -18,7 +18,7 @@
  const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const list=panel.querySelector('#ms-playlist-list');
  const shareStatus=panel.querySelector('#ms-playlist-share');
- const archiveLink=id=>'https://archive.org/details/'+encodeURIComponent(id.replace(/^archive-/,''));
+ const archiveLink=id=>String(id||'').startsWith('archive-')?'<a target="\_blank" rel="noopener" href="https://archive.org/details/'+encodeURIComponent(String(id).slice(8))+'">Abrir fuente</a>':'<small class="muted">Disponible solo en el dispositivo donde se agregó</small>';
  function render(){
   if(!playlists.length){list.innerHTML='<div class="empty">Crea tu primera playlist.</div>';return}
   list.innerHTML=playlists.map(p=>'<article class="track" data-pl="'+esc(p.id)+'"><div class="cover">♫</div><div class="track-info"><strong>'+esc(p.name)+'</strong><small>'+p.items.length+' canción(es)</small></div><div class="track-actions"><button type="button" data-open="'+esc(p.id)+'">Ver</button><button type="button" data-share="'+esc(p.id)+'">Compartir</button><button type="button" data-delete="'+esc(p.id)+'" aria-label="Eliminar playlist">×</button></div></article>').join('');
@@ -53,7 +53,7 @@
   const open=e.target.closest('[data-open]'),share=e.target.closest('[data-share]'),del=e.target.closest('[data-delete]');
   if(del){playlists=playlists.filter(p=>p.id!==del.dataset.delete);save(playlists);render();shareStatus.textContent='Playlist eliminada.';return}
   const p=playlists.find(x=>x.id===(open?.dataset.open||share?.dataset.share));if(!p)return;
-  if(open){active=p.id;const inbox=panel.querySelector('#ms-shared-inbox');inbox.hidden=false;inbox.innerHTML='<h3>'+esc(p.name)+'</h3>'+ (p.items.length?p.items.map(x=>'<div class="track"><div class="track-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.artist)+'</small></div><a target="_blank" rel="noopener" href="'+archiveLink(x.id)+'">Abrir fuente</a></div>').join(''):'<p class="muted">Todavía no hay canciones.</p>');inbox.scrollIntoView({behavior:'smooth',block:'nearest'});return}
+  if(open){active=p.id;const inbox=panel.querySelector('#ms-shared-inbox');inbox.hidden=false;inbox.innerHTML='<h3>'+esc(p.name)+'</h3>'+ (p.items.length?p.items.map(x=>'<div class="track"><div class="track-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.artist)+'</small></div>'+archiveLink(x.id)+'</div>').join(''):'<p class="muted">Todavía no hay canciones.</p>');inbox.scrollIntoView({behavior:'smooth',block:'nearest'});return}
   const payload={v:1,name:p.name,items:p.items.map(x=>({id:x.id,title:x.title,artist:x.artist}))};
   const url=location.origin+location.pathname+'#playlist='+encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(payload)))));
   try{if(navigator.share)await navigator.share({title:'Playlist Mood-sic: '+p.name,text:'Escucha esta playlist que compartí contigo.',url});else{await navigator.clipboard.writeText(url);shareStatus.textContent='Enlace copiado. ¡Compártelo con tus amigos!';}}
@@ -66,7 +66,7 @@
    if(data.v!==1||!Array.isArray(data.items))return;
    const inbox=panel.querySelector('#ms-shared-inbox');inbox.hidden=false;
    inbox.innerHTML='<h3>Playlist compartida: '+esc(data.name||'Mood-sic')+'</h3><p class="muted">Te la compartieron. Abre cada fuente para escucharla en Internet Archive.</p>'+
-    data.items.map(x=>'<div class="track"><div class="track-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.artist)+'</small></div><a target="_blank" rel="noopener" href="'+archiveLink(x.id)+'">Escuchar</a></div>').join('')+
+    data.items.map(x=>'<div class="track"><div class="track-info"><strong>'+esc(x.title)+'</strong><small>'+esc(x.artist)+'</small></div>'+archiveLink(x.id)+'</div>').join('')+
     '<button type="button" id="ms-save-shared">Guardar en mis playlists</button>';
    inbox.querySelector('#ms-save-shared').onclick=()=>{playlists.unshift({id:'pl-'+Date.now(),name:data.name||'Playlist compartida',items:data.items});save(playlists);render();shareStatus.textContent='Playlist guardada en tu dispositivo.';};
   }catch{}
