@@ -80,3 +80,25 @@
     flex-shrink: 0;
   }
 }
+
+/* Ajuste Android: separar navegación inferior y reproductor fijo */
+@media (max-width: 740px) {
+  .app {
+    padding-bottom: calc(270px + env(safe-area-inset-bottom)) !important;
+  }
+  .moodsic-nav {
+    bottom: calc(165px + env(safe-area-inset-bottom)) !important;
+    z-index: 25 !important;
+  }
+  .player {
+    z-index: 30 !important;
+    bottom: 0 !important;
+  }
+  .penguin {
+    bottom: calc(245px + env(safe-area-inset-bottom)) !important;
+    z-index: 10 !important;
+  }
+  .ms-screen {
+    scroll-margin-bottom: 270px;
+  }
+}
