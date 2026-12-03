@@ -1,12 +1,19 @@
 {
   "name": "Mood-sic",
   "short_name": "Mood-sic",
+  "id": "./",
   "description": "Música para cada estado de ánimo",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
   "background_color": "#f4f8ff",
   "theme_color": "#dceeff",
+  "orientation": "any",
+  "prefer_related_applications": false,
   "icons": [
     {
       "src": "android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.webp",
