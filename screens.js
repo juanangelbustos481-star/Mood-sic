@@ -33,9 +33,9 @@
  document.getElementById('ms-edit-profile').onclick=()=>{const n=prompt('¿Qué nombre quieres mostrar en tu perfil?');if(n)document.getElementById('ms-profile-name').textContent=n+' ♡';};
  const nav=document.querySelector('.moodsic-nav');
  if(nav){
-  const items=[['home','Inicio','⌂'],['search','Buscar','⌕'],['music','Tu música','♫'],['profile','Perfil','☻']];
+  const items=[['home','Inicio','⌂'],['search','Buscar','⌕'],['music','Tu música','♫'],['stats','Estadísticas','▥'],['profile','Perfil','☻']];
   nav.innerHTML=items.map(([key,label,icon])=>'<button type="button" data-target="'+key+'"><span>'+icon+'</span>'+label+'</button>').join('');
-  const targets={home:document.querySelector('.hero'),search:document.getElementById('search'),music:document.querySelector('.layout'),profile:document.getElementById('ms-profile')};
+  const targets={home:document.querySelector('.hero'),search:document.getElementById('search'),music:document.querySelector('.layout'),stats:document.getElementById('ms-statistics'),profile:document.getElementById('ms-profile')};
   nav.addEventListener('click',e=>{
    const b=e.target.closest('button[data-target]');if(!b)return;
    nav.querySelectorAll('button').forEach(x=>{x.classList.toggle('active',x===b);if(x===b)x.setAttribute('aria-current','page');else x.removeAttribute('aria-current');});
