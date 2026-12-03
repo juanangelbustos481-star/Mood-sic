@@ -25,6 +25,11 @@
    if(error)throw error;
    return data.user;
   }
+  const communityScript=document.createElement('script');
+  communityScript.src='community-catalog.js';
+  communityScript.onload=()=>window.MoodSicCommunity?.init(client,{getUser,say,after:panel});
+  communityScript.onerror=()=>say('No se pudo cargar el módulo del catálogo compartido.');
+  document.head.append(communityScript);
   async function loadTracks(){
    try{
     const user=await getUser();
