@@ -38,7 +38,9 @@
     const standalone = window.matchMedia('(display-mode: standalone)').matches ||
       window.matchMedia('(display-mode: fullscreen)').matches ||
       navigator.standalone === true;
-    return nativeCapacitor || standalone;
+    const androidCapacitorWebView = /Android/i.test(navigator.userAgent) &&
+      (location.hostname === 'localhost' || location.protocol === 'capacitor:');
+    return nativeCapacitor || standalone || androidCapacitorWebView;
   }
   function hideInstallOptions() {
     if (!isInstalledApp()) return;
