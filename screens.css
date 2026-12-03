@@ -171,3 +171,17 @@
     font-size: 21px !important;
   }
 }
+
+
+/* Buscador internacional de artistas y canciones */
+.ms-webmusic-search{display:flex;gap:8px;align-items:stretch}
+.ms-webmusic-search .search{min-width:0;flex:1}
+.ms-webmusic-search button{background:#405caa;color:#fff;flex:none}
+.ms-webmusic-results{display:grid;gap:8px;margin-top:12px}
+.ms-webmusic-results h4{margin:12px 0 2px;color:#304b91}
+.ms-webmusic-row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;padding:11px;border:1px solid #e3ebf8;border-radius:14px;background:#f8faff}
+.ms-webmusic-info{display:grid;gap:3px;min-width:0;flex:1}
+.ms-webmusic-info strong,.ms-webmusic-info small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-webmusic-info small,.ms-webmusic-note{color:#77839a;font-size:12px}
+.ms-webmusic-row a{flex:none;color:#36599b;font-size:12px;font-weight:700;text-decoration:none}
+@media(max-width:380px){.ms-webmusic-row{align-items:flex-start;flex-direction:column}.ms-webmusic-row a{padding-left:0}}
